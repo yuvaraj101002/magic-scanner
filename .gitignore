@@ -1,0 +1,31 @@
+# Magic Scanner monorepo — root safety-net ignores.
+# (server/ and mobile/ also have their own .gitignore for project-specific files.)
+
+# Dependencies
+node_modules/
+
+# Env files — NEVER commit real secrets. .env.example IS committed as a template.
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+web-build/
+.expo/
+
+# Server local uploads
+uploads/
+
+# Logs
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# TypeScript build info
+*.tsbuildinfo
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
