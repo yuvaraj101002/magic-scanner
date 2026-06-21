@@ -30,8 +30,13 @@ All mandated libraries are Expo-Go-compatible on SDK 56, so no custom dev build 
 3. `npm start`, open **Expo Go**, scan the QR.
 4. The app **auto-detects your PC's LAN IP** from Metro and calls `http://<LAN-IP>:4000`.
    - If your API runs elsewhere, set `EXPO_PUBLIC_API_BASE_URL` in `.env` and restart.
-5. Camera-based scanning arrives with the Scan feature step; it will prompt for camera permission
-   then (native `expo-camera`, web `html5-qrcode`).
+5. The **Scan** tab is live — it asks for camera permission, then scanning a Magic Scanner QR opens
+   its viewer in-app (native `expo-camera`; web `html5-qrcode`, which needs https/localhost).
+   - In-app scanning decodes the slug+signature and routes internally, so it works even though the
+     QR's URL host is `localhost` in dev. (An external camera app would try to open that host and
+     fail — set `PUBLIC_BASE_URL` to your LAN IP / domain for QRs meant to be scanned externally.)
+   - **iOS Expo Go** has a known barcode bug ([expo#26658](https://github.com/expo/expo/issues/26658));
+     if scanning doesn't fire on iOS, use a dev build (`npx expo run:ios`). Android Expo Go is fine.
 
 > **Dev-build fallback:** only needed if a future library requires custom native code (none in
 > this spec). Then use `npx expo run:android` / `run:ios` or an EAS dev build instead of Expo Go.
@@ -51,13 +56,18 @@ src/
     _layout.tsx              providers (gesture handler, safe area, react-query), fonts, Stack
     (tabs)/                  Home / Scan / Profile + custom glass tab bar
     create/select-type.tsx   the 7-type picker grid
-    create/[type].tsx        per-type screen (form lands in the next phase)
-    code/[id].tsx            code detail (QR + analytics land in the next phase)
-  components/                GlassCard, GradientBackground, PressableScale, AppText, GlassTabBar,
-                             ScanReticle, CodeCard, TypeTile, StateViews, motion
+    create/[type].tsx        per-type create/edit screen (lost_found form is live)
+    code/[id].tsx            owner code detail: branded QR, analytics, relay inbox, manage
+    q/[slug].tsx             public finder viewer (the signed scan target)
+  components/                GlassCard, GradientBackground, PressableScale, AppText, TextField,
+                             GradientButton, GlassTabBar, ScanReticle, QRBranded, RelayThread,
+                             CodeCard, TypeTile, StateViews, motion
+    forms/                   per-type forms (LostFoundForm)
+    scanner/                 QrScanner (native expo-camera) + QrScanner.web (html5-qrcode)
   constants/codeTypes.ts     the 7 types: name, accent, gradient, lucide icon (single source)
-  hooks/useApi.ts            react-query hooks (health, my codes)
-  lib/                       api (axios + smart base URL), owner (X-Owner-Id), queryClient, uuid
+  hooks/useApi.ts            react-query hooks (health, codes, detail, relay, mutations)
+  lib/                       api, owner (X-Owner-Id), queryClient, uuid, form, format, confirm, scan
+  schemas/codeForms.ts       client-side Zod form schemas (lost_found)
 ```
 
 ## Design system

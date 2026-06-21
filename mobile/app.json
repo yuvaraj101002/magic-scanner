@@ -35,7 +35,13 @@
           }
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Magic Scanner to use the camera to scan QR codes."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
